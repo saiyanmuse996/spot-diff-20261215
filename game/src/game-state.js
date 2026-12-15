@@ -19,7 +19,7 @@ export const COMBO_WINDOW_SECONDS = 8;
 export const MODES = [
   {
     id: 'campaign', name: 'CAMPAIGN', key: '1',
-    blurb: '8 worlds, 5 → 12 changes',
+    blurb: '12 worlds, 5 → 12 changes',
     detail: 'Tour every world in order.',
   },
   {
@@ -197,7 +197,7 @@ export function advanceToNextLevel(game) {
   if (game.mode === 'campaign') {
     if (game.levelIndex + 1 >= LEVELS.length) {
       game.phase = 'game-complete';
-      game.announce = `All eight worlds cleared. Final score ${game.score}.`;
+      game.announce = `All twelve worlds cleared. Final score ${game.score}.`;
     } else {
       startLevel(game, game.levelIndex + 1, true);
     }

@@ -1,6 +1,6 @@
 // Twin Harbor entry point: letterbox the 1280x800 stage into the window,
 // run the frame loop, and stage screenshot scenes from the query string
-// (?shot=cover|menu|rainforest|win, plus alpine|oasis|blitz|daily for
+// (?shot=cover|menu|aurora|win, plus shrine|maple|balloon|blitz|daily for
 // checks) using real game state, so every screenshot
 // is an honest render of a moment a player could reach.
 
@@ -68,18 +68,35 @@ function stageScreenshot(name) {
     game.pointer = { panel: 1, x: 430, y: 300, inside: false };
   } else if (name === 'menu') {
     game.phase = 'title';
-  } else if (name === 'rainforest') {
-    startLevel(game, 5, false);
+  } else if (name === 'aurora') {
+    startLevel(game, 10, false);
     game.score = 1420;
     preFind(4, now);
     game.timeLeft = 124;
     useHint(game, now);
     game.hintUntil = now + 600;
   } else if (name === 'win') {
-    startLevel(game, 7, false);
-    game.score = 3240;
+    startLevel(game, 11, false);
+    game.score = 9240;
     game.timeLeft = 71;
     preFind(12, now);
+  } else if (name === 'shrine') {
+    startLevel(game, 8, false);
+    game.score = 5120;
+    preFind(5, now);
+    game.timeLeft = 164;
+  } else if (name === 'maple') {
+    startLevel(game, 9, false);
+    game.score = 6180;
+    preFind(6, now);
+    game.timeLeft = 158;
+  } else if (name === 'balloon') {
+    startLevel(game, 11, false);
+    game.score = 8240;
+    preFind(7, now);
+    game.timeLeft = 172;
+    useHint(game, now);
+    game.hintUntil = now + 600;
   } else if (name === 'alpine') {
     startLevel(game, 1, false);
     game.score = 640;

@@ -28,7 +28,7 @@ export const MENU_BUTTONS = MODES.map((mode, i) => ({
   id: mode.id, x: 72 + i * 288, y: 466, w: 272, h: 122,
 }));
 
-// Painted thumbnails of all eight worlds for the menu, cached once.
+// Painted thumbnails of all twelve worlds for the menu, cached once.
 let sceneThumbs = null;
 function getSceneThumbs() {
   if (sceneThumbs) return sceneThumbs;
@@ -94,7 +94,7 @@ export function drawHeaderAndHud(ctx, game, now) {
   ctx.font = `italic 21px ${FONT_DISPLAY}`;
   ctx.fillText(level.name, STAGE_WIDTH / 2 + 60, HEADER_HEIGHT / 2 + 1);
   // Combo pill when a streak is alive; the content tally otherwise.
-  const comboText = game.streak >= 2 ? `COMBO x${game.streak}` : `8 WORLDS - ${TOTAL_DIFFERENCES} CHANGES`;
+  const comboText = game.streak >= 2 ? `COMBO x${game.streak}` : `${SCENES.length} WORLDS - ${TOTAL_DIFFERENCES} CHANGES`;
   ctx.font = `bold 13px ${FONT_UI}`;
   const comboW = ctx.measureText(comboText).width + 28;
   const comboX = STAGE_WIDTH - 118 - comboW;
@@ -325,35 +325,39 @@ export function drawOverlay(ctx, game, now) {
     dimStage(ctx, 0.72);
     ctx.fillStyle = AMBER;
     ctx.font = `bold 68px ${FONT_DISPLAY}`;
-    ctx.fillText('TWIN HARBOR', STAGE_WIDTH / 2, 128);
+    ctx.fillText('TWIN HARBOR', STAGE_WIDTH / 2, 106);
     ctx.fillStyle = CREAM;
     ctx.font = `italic 25px ${FONT_DISPLAY}`;
-    ctx.fillText('Two pictures. A handful of quiet changes.', STAGE_WIDTH / 2, 176);
+    ctx.fillText('Two pictures. A handful of quiet changes.', STAGE_WIDTH / 2, 150);
     ctx.font = `bold 19px ${FONT_UI}`;
     ctx.fillStyle = '#ffd98f';
-    ctx.fillText(`8 painted worlds  ·  ${TOTAL_DIFFERENCES} hidden changes  ·  4 modes`, STAGE_WIDTH / 2, 212);
-    // The eight worlds, painted live as thumbnails.
+    ctx.fillText(`${SCENES.length} painted worlds  ·  ${TOTAL_DIFFERENCES} hidden changes  ·  4 modes`, STAGE_WIDTH / 2, 184);
+    // The twelve worlds, painted live as thumbnails in two rows of six.
     const thumbs = getSceneThumbs();
     SCENES.forEach((scene, i) => {
-      const x = 68 + i * 144;
-      const y = 234;
+      const col = i % 6;
+      const row = Math.floor(i / 6);
+      const x = 58 + col * 196;
+      const y = 202 + row * 122;
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(x, y, 136, 104, 10);
+      ctx.roundRect(x, y, 184, 96, 10);
       ctx.clip();
-      ctx.drawImage(thumbs[i], 0, 24, 302, 231, x, y, 136, 104);
+      ctx.drawImage(thumbs[i], 0, 24, 302, 231, x, y, 184, 96);
+      ctx.fillStyle = 'rgba(8,10,18,0.66)';
+      ctx.fillRect(x, y + 70, 184, 26);
       ctx.restore();
       ctx.strokeStyle = 'rgba(245,234,214,0.4)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(x, y, 136, 104, 10);
+      ctx.roundRect(x, y, 184, 96, 10);
       ctx.stroke();
-      ctx.fillStyle = '#cfd6e2';
+      ctx.fillStyle = '#f2e8d5';
       ctx.font = `bold 12.5px ${FONT_UI}`;
-      ctx.fillText(scene.name.toUpperCase(), x + 68, y + 122);
+      ctx.fillText(scene.name.toUpperCase(), x + 92, y + 84);
       ctx.fillStyle = MUTED;
       ctx.font = `12px ${FONT_UI}`;
-      ctx.fillText(`${scene.pool.length} changes`, x + 68, y + 140);
+      ctx.fillText(`${scene.pool.length} changes`, x + 92, y + 112);
     });
     // Mode cards.
     MODES.forEach((mode, i) => {
@@ -473,7 +477,7 @@ export function drawOverlay(ctx, game, now) {
     ctx.fillText(
       game.mode === 'daily'
         ? `${level.name} - all ten of today's changes found.`
-        : 'Harbor to observatory, eight worlds - all changes found.',
+        : 'Harbor to balloon valley, twelve worlds - all changes found.',
       cx, card.y + 228,
     );
     ctx.font = `bold 34px ${FONT_UI}`;

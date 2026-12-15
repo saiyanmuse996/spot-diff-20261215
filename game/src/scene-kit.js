@@ -1,4 +1,4 @@
-// Shared painting kit for the four Twin Harbor scenes: a seeded random
+// Shared painting kit for the twelve Twin Harbor scenes: a seeded random
 // generator (so both panels scatter stars, pebbles and planks identically)
 // plus the small shape helpers every scene builds its detail from.
 
