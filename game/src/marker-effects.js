@@ -18,8 +18,8 @@ export function createEffects() {
 export function spawnFoundEffect(effects, difference, now, scoreText) {
   effects.foundPulses.push({ x: difference.x, y: difference.y, startedAt: now });
   for (let panel = 0; panel < 2; panel++) {
-    for (let i = 0; i < 14; i++) {
-      const angle = (i / 14) * Math.PI * 2 + panel * 0.4;
+    for (let i = 0; i < 22; i++) {
+      const angle = (i / 22) * Math.PI * 2 + panel * 0.4;
       const speed = 46 + (i % 4) * 22;
       effects.sparkles.push({
         panel,
@@ -38,10 +38,10 @@ export function spawnFoundEffect(effects, difference, now, scoreText) {
   });
 }
 
-export function spawnWrongEffect(effects, panel, x, y, now) {
+export function spawnWrongEffect(effects, panel, x, y, now, penaltyText = '-5s') {
   effects.wrongMarks.push({ panel, x, y, startedAt: now });
   effects.floaters.push({
-    panel, x, y: y - 26, text: '-5s', colour: WRONG_RED, startedAt: now,
+    panel, x, y: y - 26, text: penaltyText, colour: WRONG_RED, startedAt: now,
   });
   effects.shakeStartedAt = now;
   effects.shakeUntil = now + 0.32;

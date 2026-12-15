@@ -1,11 +1,12 @@
 // Twin Harbor entry point: letterbox the 1280x800 stage into the window,
 // run the frame loop, and stage screenshot scenes from the query string
-// (?shot=cover|hint|market|win) using real game state, so every screenshot
+// (?shot=cover|menu|rainforest|win, plus alpine|oasis|blitz|daily for
+// checks) using real game state, so every screenshot
 // is an honest render of a moment a player could reach.
 
 import { STAGE_WIDTH, STAGE_HEIGHT, INK } from './layout.js';
 import {
-  createGame, startLevel, registerFind, useHint, tickGame, currentLevel,
+  createGame, startLevel, startMode, registerFind, useHint, tickGame, currentLevel,
 } from './game-state.js';
 import { drawFrame } from './panel-renderer.js';
 import { attachInput } from './input-controls.js';
@@ -59,26 +60,53 @@ function stageScreenshot(name) {
   const now = performance.now() / 1000;
   game.staged = true;
   if (name === 'cover') {
-    startLevel(game, 0, false);
-    preFind(2, now);
-    game.timeLeft = 74;
+    // Undersea Reef, campaign level 7: five found, six still hiding.
+    startLevel(game, 6, false);
+    game.score = 1850;
+    preFind(5, now);
+    game.timeLeft = 118;
     game.pointer = { panel: 1, x: 430, y: 300, inside: false };
-  } else if (name === 'hint') {
-    startLevel(game, 1, false);
-    game.score = 640;
-    preFind(2, now);
-    game.timeLeft = 96;
+  } else if (name === 'menu') {
+    game.phase = 'title';
+  } else if (name === 'rainforest') {
+    startLevel(game, 5, false);
+    game.score = 1420;
+    preFind(4, now);
+    game.timeLeft = 124;
     useHint(game, now);
     game.hintUntil = now + 600;
-  } else if (name === 'market') {
-    startLevel(game, 2, false);
-    game.score = 1480;
-    preFind(4, now);
-    game.timeLeft = 121;
   } else if (name === 'win') {
-    startLevel(game, 0, false);
-    game.timeLeft = 63;
-    preFind(5, now);
+    startLevel(game, 7, false);
+    game.score = 3240;
+    game.timeLeft = 71;
+    preFind(12, now);
+  } else if (name === 'alpine') {
+    startLevel(game, 1, false);
+    game.score = 640;
+    preFind(3, now);
+    game.timeLeft = 92;
+  } else if (name === 'oasis') {
+    startLevel(game, 3, false);
+    game.score = 980;
+    preFind(4, now);
+    game.timeLeft = 104;
+  } else if (name === 'blitz') {
+    startMode(game, 'blitz', 20261215);
+    game.round = 3;
+    game.score = 1150;
+    preFind(3, now);
+    game.timeLeft = 23;
+  } else if (name === 'daily') {
+    startMode(game, 'daily');
+    game.score = 760;
+    preFind(4, now);
+    game.timeLeft = 141;
+  } else if (name === 'endless') {
+    startMode(game, 'endless', 424242);
+    game.round = 4;
+    game.score = 2010;
+    preFind(4, now);
+    game.timeLeft = 96;
   } else {
     game.staged = false;
     return;
@@ -96,7 +124,7 @@ announce();
 
 // Exposed for automated play tests: read state, drive the same functions
 // the input handlers drive.
-window.__twinHarbor = { game, startLevel, currentLevel };
+window.__twinHarbor = { game, startLevel, startMode, currentLevel };
 
 let lastFrameAt = performance.now() / 1000;
 function frame() {

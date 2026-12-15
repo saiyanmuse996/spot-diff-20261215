@@ -1,4 +1,4 @@
-# Twin Harbor
+# Twin Harbor — 8 Painted Worlds, 96 Hidden Changes, 4 Modes
 
 [![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/saiyanmuse996/spot-diff-20261215/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
@@ -7,37 +7,56 @@
 A spot-the-difference game about two pictures that are almost — but not
 quite — the same.
 
-Four hand-painted-by-code scenes, each shown twice side by side: a fishing
-harbor at dusk, a cabin clearing at dawn, a market lane in late-afternoon
-light, and a hilltop observatory under a deep night sky. Every scene is
-drawn procedurally on canvas (no image files), seeded so both panels match
-exactly except for the differences: a gull that flew off, a lantern gone
-dark, a pier number quietly changed, a clock showing a different hour.
+**Eight hand-painted-by-code worlds, 96 hidden changes, four modes.**
+Each world is shown twice side by side and carries a pool of twelve
+hand-placed differences: a fishing harbor at dusk, an alpine village in
+blue-hour snow, a cabin clearing at dawn, a desert oasis at golden hour,
+a market lane in late-afternoon light, a rainforest waterfall in the
+mist, an undersea reef in the blue, and a hilltop observatory under a
+deep night sky. Every scene is drawn procedurally on canvas (no image
+files), seeded so both panels match exactly except for the differences:
+a gull that flew off, a cable car that never arrived, a camel saddle
+changed, a rainbow faded, a treasure chest shut, a clock showing a
+different hour.
+
+## Modes
+
+- **Campaign** — tour all eight worlds in order, 5 changes in the harbor
+  rising to all 12 under the observatory sky (68 changes in one run).
+- **Endless** — a random world every round with a seeded set of changes
+  drawn from its pool of twelve; rounds grow from 7 to 12 changes and
+  never repeat the same picture twice in a row of seeds.
+- **Blitz** — 60-second rounds, one hint, a wrong click costs 8 seconds.
+  Each cleared round is faster and hides more changes.
+- **Daily** — one date-seeded picture with 10 changes, the same for
+  everyone today, a different world tomorrow.
 
 ## How to play
 
-- Find every difference before the clock runs out: 5 in the harbor, then
-  7, 9 and finally 12 under the observatory sky.
-- Click a difference in **either** picture. Found differences get a glowing
-  ring and check on both panels, and the big counter shows how many remain.
-- A wrong click costs 5 seconds and breaks your combo. Quick consecutive
-  finds build a streak bonus.
-- Three hints per picture (H key or the HINT button) pulse a ring around
-  one hidden change, at a cost of 150 points each.
-- Hovering shows a magnifier lens. Clearing a picture banks a time bonus
-  and earns up to three stars.
+- Click a difference in **either** picture. Found differences get a
+  glowing ring and check on both panels, sparkles and a score floater,
+  and the big counter shows how many remain.
+- A wrong click costs time (5 seconds, 8 in Blitz) and breaks your
+  combo. Quick consecutive finds build a streak bonus, shown live in
+  the header.
+- Hints (H key or the HINT button) pulse a ring around one hidden
+  change, at a cost of 150 points each.
+- Hovering shows a magnifier lens. Clearing a picture banks a time
+  bonus and earns up to three stars.
 
 ### Controls
 
 | Input | Action |
 | --- | --- |
-| Mouse click | Mark a difference in either picture |
+| Mouse click | Mark a difference in either picture, or pick a mode card |
+| 1 / 2 / 3 / 4 | Campaign / Endless / Blitz / Daily from the menu |
 | Arrow keys | Move the crosshair (mirrored on the other picture) |
 | Enter / Space | Mark with the crosshair, or advance overlays |
 | H | Hint |
 | P | Pause |
 | R | Restart the picture |
-| N | Next picture after a clear |
+| N | Next picture or round after a clear |
+| Esc | Back to the mode menu |
 | M | Mute |
 
 All sound is synthesized with WebAudio — find chimes, a miss buzz, a hint
@@ -59,13 +78,18 @@ npx serve game
 
 ## Layout
 
-- `game/src/scenes/` — one file per painted scene, each exporting its
-  difference pool and paint function.
-- `game/src/difference-sets.js` — the four levels: scene, differences, clock.
-- `game/src/game-state.js` — rules: timer, scoring, combo, hints, win/lose.
-- `game/src/panel-renderer.js` — panel painting, markers, magnifier lens.
-- `game/src/hud.js` — header, HUD strip, footer, overlay cards.
-- `game/src/input-controls.js` — mouse and keyboard play.
+- `game/src/scenes/` — one file per painted world (harbor, alpine, forest,
+  oasis, market, rainforest, undersea, observatory), each exporting its
+  twelve-difference pool and paint function.
+- `game/src/difference-sets.js` — the eight worlds, their pools, and the
+  eight campaign levels (5 to 12 changes).
+- `game/src/game-state.js` — rules: the four modes, seeded round and daily
+  generation, timer, scoring, combo, hints, win/lose.
+- `game/src/panel-renderer.js` — panel painting, markers, magnifier lens,
+  picture transitions and ambient motes.
+- `game/src/hud.js` — header, HUD strip, footer, the mode menu with live
+  painted world thumbnails, and overlay cards.
+- `game/src/input-controls.js` — mouse and keyboard play, menu picking.
 - `game/src/marker-effects.js` — rings, sparkles, wrong-click X, shake.
 - `game/src/sound-effects.js` — synthesized WebAudio sound.
 - `game/src/scene-kit.js` — shared painting helpers and the seeded RNG.

@@ -4,9 +4,10 @@
 
 import { PANEL_WIDTH, PANEL_HEIGHT, stagePointToPanel } from './layout.js';
 import {
-  startLevel, restartLevel, advanceToNextLevel, markAt, useHint, togglePause,
+  restartLevel, advanceToNextLevel, markAt, useHint, togglePause,
+  startMode, goToMenu, MODES,
 } from './game-state.js';
-import { FOOTER_BUTTONS } from './hud.js';
+import { FOOTER_BUTTONS, MENU_BUTTONS } from './hud.js';
 import { unlockAudio, toggleMute } from './sound-effects.js';
 
 function nowSeconds() {
@@ -15,10 +16,12 @@ function nowSeconds() {
 
 /** What a click or Enter does when an overlay card is up. */
 function advanceOverlay(game) {
-  if (game.phase === 'title') startLevel(game, 0, false);
+  if (game.phase === 'title') startMode(game, 'campaign');
   else if (game.phase === 'level-complete') advanceToNextLevel(game);
-  else if (game.phase === 'time-out') restartLevel(game);
-  else if (game.phase === 'game-complete') startLevel(game, 0, false);
+  else if (game.phase === 'time-out') {
+    if (game.mode === 'blitz') startMode(game, 'blitz');
+    else restartLevel(game);
+  } else if (game.phase === 'game-complete') goToMenu(game);
   else if (game.phase === 'paused') togglePause(game);
 }
 
@@ -44,10 +47,18 @@ export function attachInput(canvas, game, toStagePoint, onAnnounce) {
         && point.y >= button.y && point.y <= button.y + button.h) {
         if (button.id === 'hint') useHint(game, nowSeconds());
         else if (button.id === 'pause') togglePause(game);
+        else if (button.id === 'menu') goToMenu(game);
         else if (button.id === 'restart' && game.phase !== 'title') restartLevel(game);
         onAnnounce();
         return;
       }
+    }
+    if (game.phase === 'title') {
+      const card = MENU_BUTTONS.find((b) => point.x >= b.x && point.x <= b.x + b.w
+        && point.y >= b.y && point.y <= b.y + b.h);
+      if (card) startMode(game, card.id);
+      onAnnounce();
+      return;
     }
     if (game.phase !== 'playing') {
       advanceOverlay(game);
@@ -110,8 +121,12 @@ export function attachInput(canvas, game, toStagePoint, onAnnounce) {
       onAnnounce();
       return;
     }
-    if (lower === 'h') useHint(game, nowSeconds());
+    const modeKey = MODES.find((m) => m.key === key);
+    if (game.phase === 'title' && modeKey) startMode(game, modeKey.id);
+    else if (key === 'Escape') goToMenu(game);
+    else if (lower === 'h') useHint(game, nowSeconds());
     else if (lower === 'p') togglePause(game);
+    else if (lower === 'r' && game.phase === 'time-out' && game.mode === 'blitz') startMode(game, 'blitz');
     else if (lower === 'r' && game.phase !== 'title' && game.phase !== 'game-complete') restartLevel(game);
     else if (lower === 'n' && game.phase === 'level-complete') advanceToNextLevel(game);
     else if (lower === 'm') {

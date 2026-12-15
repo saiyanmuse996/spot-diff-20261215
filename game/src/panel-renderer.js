@@ -14,8 +14,9 @@ import {
 } from './marker-effects.js';
 import { drawHeaderAndHud, drawFooter, drawOverlay } from './hud.js';
 
-let cachedLevelIndex = -1;
+let cachedLevelSerial = -1;
 let panelCanvases = [null, null];
+let transitionStartedAt = -Infinity;
 
 function paintPanelCanvases(game) {
   const level = currentLevel(game);
@@ -30,7 +31,7 @@ function paintPanelCanvases(game) {
     level.paintScene(ctx, changed);
     return canvas;
   });
-  cachedLevelIndex = game.levelIndex;
+  cachedLevelSerial = game.levelSerial;
 }
 
 function roundedPanelClip(ctx, rect) {
@@ -196,7 +197,10 @@ function drawOnePanel(ctx, game, panel, now) {
 
 /** Paint the whole stage for one frame. */
 export function drawFrame(ctx, game, now) {
-  if (cachedLevelIndex !== game.levelIndex) paintPanelCanvases(game);
+  if (cachedLevelSerial !== game.levelSerial) {
+    paintPanelCanvases(game);
+    transitionStartedAt = now;
+  }
   pruneEffects(game.effects, now);
 
   // Deep ink backdrop with a warm pool of light behind the panels.
@@ -209,14 +213,40 @@ export function drawFrame(ctx, game, now) {
   ctx.fillStyle = pool;
   ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
+  // Ambient dust motes drifting through the lamplight.
+  ctx.save();
+  for (let i = 0; i < 42; i++) {
+    const mx = ((i * 173.3 + now * (6 + (i % 5) * 2.4)) % (STAGE_WIDTH + 40)) - 20;
+    const my = 90 + ((i * 97.7 + Math.sin(now * 0.6 + i) * 16) % 640);
+    ctx.globalAlpha = 0.1 + (i % 4) * 0.05;
+    ctx.fillStyle = '#ffdf9e';
+    ctx.beginPath();
+    ctx.arc(mx, my, 1.3 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // New pictures slide in from their own side and settle.
+  const tAge = game.staged ? 1 : Math.min(1, Math.max(0, (now - transitionStartedAt) / 0.45));
+  const ease = 1 - (1 - tAge) * (1 - tAge);
   ctx.save();
   ctx.translate(shakeOffset(game.effects, now), 0);
+  ctx.save();
+  ctx.globalAlpha = 0.35 + 0.65 * ease;
+  ctx.translate(-(1 - ease) * 34, 0);
   drawOnePanel(ctx, game, 0, now);
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.35 + 0.65 * ease;
+  ctx.translate((1 - ease) * 34, 0);
   drawOnePanel(ctx, game, 1, now);
+  ctx.restore();
   drawMagnifier(ctx, game);
   ctx.restore();
 
-  drawHeaderAndHud(ctx, game, now);
-  drawFooter(ctx, game);
+  if (game.phase !== 'title') {
+    drawHeaderAndHud(ctx, game, now);
+    drawFooter(ctx, game);
+  }
   drawOverlay(ctx, game, now);
 }
